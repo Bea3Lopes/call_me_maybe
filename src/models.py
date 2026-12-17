@@ -21,3 +21,7 @@ class Output(BaseModel):
     prompt: str
     name: str
     parameters: Dict[str, Union[str, int, float]]
+
+class FunctionCall(BaseModel):
+    name: str
+    parameters: Dict[str, Union[str, int, float]]
