@@ -10,6 +10,9 @@ class Parser:
     def __init__(self) -> None:
         self.functions: List[Function] = []
         self.prompts: List[Prompt] = []
+        self.schema = {
+            "anyOf": []
+        }
 
     def load_function_def(self, file_path: str) -> None:
         try:
@@ -47,8 +50,35 @@ class Parser:
         try:
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
             with open(output_path, "w", encoding="utf-8") as f:
-                json.dump(output, f, indent=2)
+                jsoma contains all available functions, whiln.dump(output, f, indent=2)
         except OSError as e:
             raise DefLoadError(f"Error: {e}")
         except Exception as e:
             raise DefLoadError(f"Error: {e}")
+
+    def schema(self) -> None:
+        for function in self.functions:
+            parameter_properties = {
+            name: {"type": definition.type}
+            for name, definition in function.parameters.items()
+        }
+            required_parameters = [
+                name
+                for name in function.parameters
+            ]
+
+            sinlge_function_schema = {
+                "type": "object",
+                "properties": {
+                    "name": {"const": function.name},
+                    "parameters": {
+                        "type": "object",
+                        "properties": parameter_properties,
+                        "required": required_parameters,
+                        "additionalProperties": False
+                    }
+                },
+                "required": ["name", "parameters"],
+                "additionalProperties": False
+            }
+            self.schema["anyOf"].append(sinlge_function_schema)

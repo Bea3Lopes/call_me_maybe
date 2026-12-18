@@ -70,6 +70,47 @@ def main() -> None:
     except DefLoadError as e:
         print(f"Error: {e}")
 
+def is_valid_function_prefix(
+    prefix: str,
+    function_names: List[str]
+) -> bool:
+    return any(
+        name.startswith(prefix)
+        for name in function_names
+    )
+
+def is_valid_function_token(
+    prefix_token_ids: List[int],
+    candidate_token_id: int,
+    function_names: List[str]
+) -> bool:
+    candidate_text = llm.decode(
+        prefix_token_ids + [candidate_token_id]
+    )
+    return any(
+        name.startswith(candidate_text)
+        for name in function_names
+    )
 
 if __name__ == "__main__":
-    main()
+    parser=Parser()
+    llm = Small_LLM_Model()
+    parser.load_function_def(FUNCTIONS_FILE)
+    vocab_path = llm.get_path_to_vocab_file()
+    print(vocab_path)
+
+    with open(vocab_path, "r", encoding="utf-8") as f:
+        vocab = json.load(f)
+
+    id_to_token = {
+        token_id: token
+        for token, token_id in vocab.items()
+    }
+    prefix = [8822]
+    function_names = [
+        function.name for function in parser.functions
+    ]
+
+    print(is_valid_function_token(prefix, 2891, function_names))
+    print(is_valid_function_token(prefix, 75198, function_names))
+    print(is_valid_function_token(prefix, 32964, function_names))
