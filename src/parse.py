@@ -50,7 +50,7 @@ class Parser:
         try:
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
             with open(output_path, "w", encoding="utf-8") as f:
-                jsoma contains all available functions, whiln.dump(output, f, indent=2)
+                json.dump(output, f, indent=2)
         except OSError as e:
             raise DefLoadError(f"Error: {e}")
         except Exception as e:

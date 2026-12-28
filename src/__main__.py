@@ -6,6 +6,7 @@ from src.models import Output
 from llm_sdk import Small_LLM_Model
 import json
 import textwrap
+from src.state_machine import StateMachine
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -93,9 +94,13 @@ def is_valid_function_token(
     )
 
 if __name__ == "__main__":
-    parser=Parser()
+    '''parser=Parser()'''
     llm = Small_LLM_Model()
-    parser.load_function_def(FUNCTIONS_FILE)
+    schema: dict = {}
+    machine = StateMachine(schema, llm)
+    print(machine.is_valid_token(90))
+    print(machine.is_valid_token(1))
+'''    parser.load_function_def(FUNCTIONS_FILE)
     vocab_path = llm.get_path_to_vocab_file()
     print(vocab_path)
 
@@ -113,4 +118,4 @@ if __name__ == "__main__":
 
     print(is_valid_function_token(prefix, 2891, function_names))
     print(is_valid_function_token(prefix, 75198, function_names))
-    print(is_valid_function_token(prefix, 32964, function_names))
+    print(is_valid_function_token(prefix, 32964, function_names))'''
