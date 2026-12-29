@@ -29,7 +29,7 @@ class StateMachine:
             States.START_OBJECT: "{",
             States.EXPECTED_NAME_KEY: '"name":',
             States.EXPECTED_FUNCTION_NAME: None,
-            States.EXPECTED_PARAMETERS_KEY: '"parameters":',
+            States.EXPECTED_PARAMETERS_KEY: ',"parameters":',
             States.PARAMETERS_START_OBJECT: "{",
             States.EXPECTED_PARAMETER_KEY: None,
             States.EXPECTED_PARAMETER_VALUE: None,
@@ -52,15 +52,15 @@ class StateMachine:
 
     def is_state_complete(self) -> bool:
         content = self.llm.decode(self.current_state_token_ids)
-        res: bool = False
         if self.state == States.EXPECTED_FUNCTION_NAME or self.state == States.EXPECTED_PARAMETER_KEY:
             return content in self.allowed_values()
 
         if self.state == States.EXPECTED_PARAMETER_VALUE:
+            return (content == self.allowed_values())
+        else:
+            return content == self.state_expectations[self.state]
 
-        return (content == self.state_expectations[self.state])
-
-    def run(self, input_ids: List[int]) -> List[int]:
+    def run(self, input_ids: List[int]) -> None:
         while (True):
             model_input: List[int] = (
                 input_ids
@@ -79,14 +79,13 @@ class StateMachine:
                 raise ValueError("No valid token was found for the current state")
 
             self.current_state_token_ids.extend(highest_logit[0])
-            if end_of_state:
+            if self.is_state_complete():
                 self.generated_token_ids.extend(self.current_state_token_ids)
                 self.current_state_token_ids = []
                 self.state_transition()
-        return self.generated_token_ids
 
     def state_transition(self) -> None:
-        generated_text = self.llm.decode(self.generated_token_ids)
+        generated_text: str = self.llm.decode(self.generated_token_ids)
         if self.state == States.START_OBJECT:
             self.state = States.EXPECTED_NAME_KEY
         elif self.state == States.EXPECTED_NAME_KEY:
@@ -112,10 +111,9 @@ class StateMachine:
         if isinstance(expected, str):
             return expected.startswith(current_sequence)
         elif self.state == States.EXPECTED_PARAMETER_VALUE:
-
+            something
         else:
             for thing in expected:
                 if thing.startswith(current_sequence):
                     return True
         return False
-

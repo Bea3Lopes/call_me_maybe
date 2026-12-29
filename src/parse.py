@@ -56,7 +56,7 @@ class Parser:
         except Exception as e:
             raise DefLoadError(f"Error: {e}")
 
-    def schema(self) -> None:
+    def build_schema(self) -> None:
         for function in self.functions:
             parameter_properties = {
             name: {"type": definition.type}

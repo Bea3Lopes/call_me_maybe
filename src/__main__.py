@@ -6,7 +6,7 @@ from src.models import Output
 from llm_sdk import Small_LLM_Model
 import json
 import textwrap
-from src.state_machine import StateMachine
+from src.state_machine import StateMachine, States
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -94,28 +94,27 @@ def is_valid_function_token(
     )
 
 if __name__ == "__main__":
-    '''parser=Parser()'''
+    parser=Parser()
+    parser.load_function_def(FUNCTIONS_FILE)
     llm = Small_LLM_Model()
-    schema: dict = {}
+    parser.build_schema()
+    schema = parser.schema
     machine = StateMachine(schema, llm)
-    print(machine.is_valid_token(90))
-    print(machine.is_valid_token(1))
-'''    parser.load_function_def(FUNCTIONS_FILE)
-    vocab_path = llm.get_path_to_vocab_file()
-    print(vocab_path)
-
-    with open(vocab_path, "r", encoding="utf-8") as f:
-        vocab = json.load(f)
-
-    id_to_token = {
-        token_id: token
-        for token, token_id in vocab.items()
-    }
-    prefix = [8822]
-    function_names = [
-        function.name for function in parser.functions
+    tests = [
+        (States.EXPECTED_FUNCTION_NAME, "fn_add_numbers"),
+        (States.EXPECTED_FUNCTION_NAME, "fn_add"),
+        (States.EXPECTED_PARAMETER_KEY, "a"),
+        (States.EXPECTED_PARAMETER_KEY, "unknown"),
+        (States.START_OBJECT, "{"),
+        (States.EXPECTED_NAME_KEY, '"name":')
     ]
+    machine.selected_function = next(
+    function for function in schema["anyOf"]
+    if function["properties"]["name"]["const"] == "fn_add_numbers"
+    )
+    for tup in tests:
+        key, value = tup
+        machine.state = key
+        machine.current_state_token_ids = llm.encode(value)[0].tolist()
+        print(machine.is_state_complete())
 
-    print(is_valid_function_token(prefix, 2891, function_names))
-    print(is_valid_function_token(prefix, 75198, function_names))
-    print(is_valid_function_token(prefix, 32964, function_names))'''
