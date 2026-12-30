@@ -12,11 +12,11 @@ all: install
 
 install:
 	@echo "Installing project dependencies..."
-	@$(UV) sync
+	@UV_CACHE_DIR=/sgoinfre/besoares/.cache/uv $(UV) sync
 
 run: install
 	@echo "Running function calling..."
-	@$(UV) run $(PYTHON) -m $(MODULE)
+	@HF_HOME=/sgoinfre/besoares/.cache/huggingface $(UV) run $(PYTHON) -m $(MODULE)
 
 debug: install
 	@echo "Starting debugger..."
